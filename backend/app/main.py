@@ -1,4 +1,4 @@
-﻿from fastapi import FastAPI
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
@@ -13,6 +13,7 @@ app.add_middleware(
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "https://neip-energy-intelligence-97d353qc2-uti-wilxs-projects.vercel.app",
+        "https://neip-energy-intelligence.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
