@@ -1,0 +1,890 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #18283b;
+  background: #f8f5ee;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: #f8f5ee;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  color: #18283b;
+  background: #f8f5ee;
+  isolation: isolate;
+}
+
+/* Calm, continuously moving colour atmosphere */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -12%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(232, 105, 109, .38), transparent 33%),
+    radial-gradient(ellipse at 78% 12%, rgba(231, 190, 112, .48), transparent 35%),
+    radial-gradient(ellipse at 90% 55%, rgba(83, 155, 220, .34), transparent 34%),
+    radial-gradient(ellipse at 24% 78%, rgba(246, 155, 82, .36), transparent 34%),
+    radial-gradient(ellipse at 64% 90%, rgba(77, 184, 143, .32), transparent 36%),
+    linear-gradient(135deg, #fff9ef, #f3e7d4 48%, #f6f9fb);
+  animation: neipAtmosphere 32s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes neipAtmosphere {
+  0% {
+    transform: translate3d(-1%, -1%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, 1%, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(-2%, 2%, 0) scale(1.02);
+  }
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Allow the atmosphere to show through the dashboard */
+main.min-h-screen,
+main.bg-slate-100 {
+  background: transparent !important;
+}
+
+/* Glossy navigation */
+header.bg-slate-950 {
+  background: linear-gradient(
+    115deg,
+    rgba(255, 253, 247, .92),
+    rgba(247, 232, 207, .88),
+    rgba(231, 244, 244, .90)
+  ) !important;
+  color: #18283b !important;
+  border-bottom: 1px solid rgba(190, 157, 105, .35);
+  box-shadow: 0 8px 30px rgba(92, 74, 45, .10);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+header.bg-slate-950 [class~="text-white"] {
+  color: #18283b !important;
+}
+
+header.bg-slate-950 [class~="text-slate-300"],
+header.bg-slate-950 [class~="text-slate-400"] {
+  color: #526477 !important;
+}
+
+/* Translucent dashboard cards */
+[class~="bg-white"],
+[class*="bg-white/"] {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, .88),
+    rgba(255, 252, 246, .68)
+  ) !important;
+  color: #18283b;
+  border-color: rgba(255, 255, 255, .90) !important;
+  box-shadow:
+    0 12px 35px rgba(85, 69, 47, .09),
+    inset 0 1px 0 rgba(255, 255, 255, .95);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition:
+    box-shadow 250ms ease,
+    border-color 250ms ease;
+}
+
+article.bg-white:hover {
+  border-color: rgba(214, 177, 111, .75) !important;
+  box-shadow:
+    0 16px 38px rgba(85, 69, 47, .13),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Readable text */
+[class~="text-slate-950"],
+[class~="text-slate-900"],
+[class~="text-slate-800"] {
+  color: #18283b !important;
+}
+
+[class~="text-slate-700"],
+[class~="text-slate-600"] {
+  color: #364c61 !important;
+}
+
+[class~="text-slate-500"],
+[class~="text-slate-400"] {
+  color: #526477 !important;
+}
+
+[class~="text-emerald-700"],
+[class~="text-emerald-800"] {
+  color: #087c59 !important;
+}
+
+[class*="border-slate-"] {
+  border-color: rgba(124, 139, 151, .22) !important;
+}
+
+/* Emerald action buttons */
+[class~="bg-emerald-700"] {
+  background: linear-gradient(135deg, #119c70, #087856) !important;
+  box-shadow: 0 5px 16px rgba(5, 150, 105, .20);
+}
+
+[class~="bg-emerald-700"]:hover {
+  background: linear-gradient(135deg, #16ad7e, #07835b) !important;
+}
+
+button {
+  transition: box-shadow 180ms ease, background 180ms ease;
+}
+
+button:focus-visible {
+  outline: 2px solid #087c59;
+  outline-offset: 3px;
+}
+
+/* Form controls */
+input,
+select,
+textarea {
+  color: #18283b;
+  background-color: rgba(255, 255, 255, .80);
+  border-color: rgba(124, 139, 151, .30) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #718096;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #0d9870 !important;
+  box-shadow: 0 0 0 3px rgba(13, 152, 112, .13);
+}
+
+select option {
+  background: #fffdf8;
+  color: #18283b;
+}
+
+/* Tables and charts */
+table {
+  color: #18283b;
+}
+
+thead {
+  background: rgba(222, 205, 175, .15);
+}
+
+tbody tr:hover {
+  background: rgba(16, 185, 129, .06);
+}
+
+.recharts-cartesian-grid line {
+  stroke: rgba(92, 110, 130, .20);
+}
+
+.recharts-text {
+  fill: #526477;
+}
+
+.recharts-default-tooltip {
+  background: #fffdf8 !important;
+  border: 1px solid #e3d4bb !important;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(70, 60, 40, .12);
+}
+
+/* Map */
+.leaflet-container {
+  font-family: inherit;
+  background: #e9f1f3;
+  border: 1px solid rgba(124, 139, 151, .20);
+}
+
+.leaflet-tooltip {
+  background: #fffdf8;
+  color: #18283b;
+  border: 1px solid #d8c5a2;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(70, 60, 40, .12);
+}
+
+.leaflet-tooltip-top:before {
+  border-top-color: #fffdf8;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #b9aa91 #f8f5ee;
+}
+
+::selection {
+  background: rgba(16, 185, 129, .24);
+  color: #18283b;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+    will-change: auto;
+  }
+
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+
+/* NEIP animated glossy colour atmosphere */
+html {
+  background: #fffaf1;
+}
+
+body {
+  background: #fffaf1;
+  isolation: auto;
+}
+
+body::before {
+  position: fixed;
+  inset: -25%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 1;
+
+  background:
+    radial-gradient(ellipse at 18% 25%,
+      rgba(239, 91, 105, .48), transparent 29%),
+    radial-gradient(ellipse at 78% 18%,
+      rgba(231, 186, 103, .60), transparent 32%),
+    radial-gradient(ellipse at 85% 65%,
+      rgba(72, 151, 232, .48), transparent 30%),
+    radial-gradient(ellipse at 32% 78%,
+      rgba(255, 151, 65, .48), transparent 30%),
+    radial-gradient(ellipse at 60% 85%,
+      rgba(49, 184, 137, .42), transparent 30%),
+    linear-gradient(135deg, #fffaf1, #f3e5ce, #f4f8ff);
+
+  animation: neipColourFlow 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  background: transparent;
+}
+
+@keyframes neipColourFlow {
+  0% {
+    transform: translate3d(-5%, -4%, 0) scale(1);
+  }
+
+  33% {
+    transform: translate3d(6%, 2%, 0) scale(1.08);
+  }
+
+  66% {
+    transform: translate3d(-2%, 7%, 0) scale(1.03);
+  }
+
+  100% {
+    transform: translate3d(7%, -5%, 0) scale(1.1);
+  }
+}
+
+/* Secondary independently moving glossy colour layer */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+
+  background:
+    radial-gradient(ellipse at 30% 35%,
+      rgba(255, 255, 255, .55), transparent 35%),
+    radial-gradient(ellipse at 75% 70%,
+      rgba(235, 197, 128, .30), transparent 32%);
+
+  animation: neipGlossFlow 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes neipGlossFlow {
+  from {
+    transform: translate3d(-8%, 3%, 0) rotate(-8deg);
+  }
+
+  to {
+    transform: translate3d(8%, -5%, 0) rotate(8deg);
+  }
+}
+
+main.min-h-screen,
+main.bg-slate-100 {
+  background: transparent !important;
+}
+
+/* Keep the glass surfaces translucent */
+[class~="bg-white"],
+[class*="bg-white/"] {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, .68),
+    rgba(255, 252, 246, .48)
+  ) !important;
+
+  border-color: rgba(255, 255, 255, .85) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none !important;
+    will-change: auto;
+  }
+}
+
+/* NEIP flowing emerald water */
+@keyframes neipEmeraldWater {
+  0% {
+    background-position: 0% 50%, 100% 40%, 0% 50%;
+  }
+  50% {
+    background-position: 100% 65%, 0% 60%, 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%, 100% 40%, 0% 50%;
+  }
+}
+
+[class~="bg-emerald-700"],
+[class~="bg-emerald-600"],
+[class~="bg-emerald-500"] {
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(185, 255, 221, .70),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at center,
+      rgba(0, 92, 70, .65),
+      transparent 52%
+    ),
+    linear-gradient(
+      115deg,
+      #007e61,
+      #10b981,
+      #62d9ac,
+      #008e72,
+      #00b894,
+      #007e61
+    ) !important;
+
+  background-size: 180% 220%, 220% 180%, 300% 300% !important;
+  animation: neipEmeraldWater 8s ease-in-out infinite !important;
+  color: #ffffff;
+  border: 1px solid rgba(145, 255, 211, .55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .35),
+    0 5px 18px rgba(5, 150, 105, .20);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class~="bg-emerald-700"],
+  [class~="bg-emerald-600"],
+  [class~="bg-emerald-500"] {
+    animation: none !important;
+  }
+}
+
+/* Continuous emerald water flow */
+@keyframes neipWaterStream {
+  from { background-position: 0 0; }
+  to   { background-position: 720px 0; }
+}
+
+[class~="bg-emerald-700"],
+[class~="bg-emerald-600"],
+[class~="bg-emerald-500"] {
+  background: repeating-linear-gradient(
+    110deg,
+    #007a60 0px,
+    #009b74 90px,
+    #20c997 180px,
+    #79e7b9 225px,
+    #20c997 280px,
+    #008568 390px,
+    #006e56 520px,
+    #009b74 620px,
+    #007a60 720px
+  ) !important;
+  background-size: auto !important;
+  background-repeat: repeat !important;
+  animation: neipWaterStream 7s linear infinite !important;
+  color: white;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class~="bg-emerald-700"],
+  [class~="bg-emerald-600"],
+  [class~="bg-emerald-500"] {
+    animation: none !important;
+  }
+}
+
+/* NEIP — continuously flowing liquid emerald */
+@keyframes neipLiquidFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+[class~="bg-emerald-700"],
+[class~="bg-emerald-600"],
+[class~="bg-emerald-500"],
+[class~="bg-emerald-800"] {
+  background-image: linear-gradient(
+    115deg,
+    #006b52,
+    #009e78,
+    #32d6a0,
+    #a1f5cf,
+    #18bc91,
+    #007c68,
+    #00bfa5,
+    #55e4bb,
+    #006b52
+  ) !important;
+
+  background-size: 400% 400% !important;
+  animation: neipLiquidFlow 6s linear infinite !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.45),
+    0 5px 20px rgba(0,160,115,.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class~="bg-emerald-700"],
+  [class~="bg-emerald-600"],
+  [class~="bg-emerald-500"],
+  [class~="bg-emerald-800"] {
+    animation: none !important;
+  }
+}
+
+/* NEIP: automatic liquid emerald admin header */
+header.neip-liquid-admin-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #007c60 !important;
+  color: #ffffff !important;
+  border-bottom: 1px solid rgba(135, 255, 207, .65);
+  box-shadow: 0 8px 30px rgba(0, 110, 80, .22);
+}
+
+header.neip-liquid-admin-header::before {
+  content: "";
+  position: absolute;
+  inset: -100%;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 25% 35%,
+      rgba(161, 255, 211, .85),
+      transparent 22%
+    ),
+    radial-gradient(
+      ellipse at 70% 60%,
+      rgba(0, 58, 47, .85),
+      transparent 30%
+    ),
+    radial-gradient(
+      ellipse at 55% 75%,
+      rgba(35, 235, 166, .85),
+      transparent 25%
+    ),
+    linear-gradient(
+      125deg,
+      #005c48,
+      #009b70,
+      #42dba0,
+      #007f64,
+      #00bd88,
+      #005c48
+    );
+
+  animation: neipLiquidCurrents 12s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+header.neip-liquid-admin-header::after {
+  content: "";
+  position: absolute;
+  inset: -70%;
+  z-index: -1;
+  pointer-events: none;
+
+  background: radial-gradient(
+    ellipse at center,
+    rgba(196, 255, 225, .45),
+    transparent 35%
+  );
+
+  animation: neipLiquidHighlight 8s linear infinite;
+}
+
+@keyframes neipLiquidCurrents {
+  0% {
+    transform: translate3d(-12%, -8%, 0) rotate(-8deg) scale(1);
+  }
+  50% {
+    transform: translate3d(10%, 8%, 0) rotate(8deg) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-4%, 14%, 0) rotate(-4deg) scale(1.04);
+  }
+}
+
+@keyframes neipLiquidHighlight {
+  0% {
+    transform: translate3d(-35%, -15%, 0) scale(.8);
+  }
+  50% {
+    transform: translate3d(30%, 15%, 0) scale(1.15);
+  }
+  100% {
+    transform: translate3d(-35%, -15%, 0) scale(.8);
+  }
+}
+
+header.neip-liquid-admin-header h1,
+header.neip-liquid-admin-header p {
+  color: #ffffff !important;
+  text-shadow: 0 1px 5px rgba(0, 50, 35, .35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header.neip-liquid-admin-header::before,
+  header.neip-liquid-admin-header::after {
+    animation: none;
+  }
+}
+
+/* =====================================================
+   NEIP — Unified flowing background
+   Public dashboard + Admin dashboard
+   ===================================================== */
+
+html {
+  min-height: 100%;
+  background: #e5e9dc !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+}
+
+body::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: -25% !important;
+  width: 150% !important;
+  height: 150% !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+
+  background:
+    radial-gradient(ellipse at 15% 25%,
+      #83d9b4 0%, transparent 40%),
+    radial-gradient(ellipse at 75% 15%,
+      #f4b6a7 0%, transparent 38%),
+    radial-gradient(ellipse at 85% 75%,
+      #9bc9ed 0%, transparent 42%),
+    radial-gradient(ellipse at 30% 85%,
+      #efc886 0%, transparent 40%),
+    radial-gradient(ellipse at 50% 45%,
+      #d8e7bd 0%, transparent 45%),
+    linear-gradient(135deg,
+      #e9dfca, #c4e5d6, #e8c4b6, #c5d9ef) !important;
+
+  background-size: 100% 100% !important;
+  animation: neipGlobalLiquidFlow 18s ease-in-out infinite alternate !important;
+  will-change: transform;
+}
+
+@keyframes neipGlobalLiquidFlow {
+  0% {
+    transform: translate3d(-5%, -4%, 0) rotate(-5deg) scale(1);
+  }
+  25% {
+    transform: translate3d(5%, -2%, 0) rotate(3deg) scale(1.06);
+  }
+  50% {
+    transform: translate3d(4%, 6%, 0) rotate(8deg) scale(1.12);
+  }
+  75% {
+    transform: translate3d(-6%, 4%, 0) rotate(2deg) scale(1.05);
+  }
+  100% {
+    transform: translate3d(-3%, -5%, 0) rotate(-7deg) scale(1.1);
+  }
+}
+
+/* Make the application shell reveal the shared background */
+#root,
+#root > div {
+  min-height: 100vh;
+  background: transparent !important;
+}
+
+/* Remove the separate admin header animation */
+header.neip-liquid-admin-header {
+  background: rgba(248, 250, 244, 0.65) !important;
+  color: #153c30 !important;
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255,255,255,0.65);
+  animation: none !important;
+}
+
+header.neip-liquid-admin-header::before,
+header.neip-liquid-admin-header::after {
+  content: none !important;
+  animation: none !important;
+}
+
+header.neip-liquid-admin-header h1,
+header.neip-liquid-admin-header h2,
+header.neip-liquid-admin-header p {
+  color: #153c30 !important;
+}
+
+/* Respect reduced-motion accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* NEIP Admin — White and Emerald Liquid Flow */
+
+header.neip-liquid-admin-header {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  background: #10b981 !important;
+  color: #ffffff !important;
+  border-bottom: 1px solid rgba(255,255,255,0.7);
+}
+
+header.neip-liquid-admin-header::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: -65% !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+
+  background:
+    radial-gradient(ellipse at 25% 30%,
+      #ffffff 0%, #e5fff3 15%, transparent 43%),
+    radial-gradient(ellipse at 75% 65%,
+      #ffffff 0%, #c5f5df 14%, transparent 40%),
+    radial-gradient(ellipse at 60% 20%,
+      #6ee7b7 0%, transparent 38%),
+    linear-gradient(125deg,
+      #ffffff 0%,
+      #d1fae5 22%,
+      #10b981 45%,
+      #059669 65%,
+      #a7f3d0 83%,
+      #ffffff 100%) !important;
+
+  animation: neipAdminWhiteEmerald 10s ease-in-out infinite alternate !important;
+  will-change: transform;
+}
+
+@keyframes neipAdminWhiteEmerald {
+  0% {
+    transform: translate3d(-12%, -8%, 0) rotate(-12deg) scale(1);
+  }
+  25% {
+    transform: translate3d(8%, -5%, 0) rotate(5deg) scale(1.08);
+  }
+  50% {
+    transform: translate3d(12%, 10%, 0) rotate(15deg) scale(1.15);
+  }
+  75% {
+    transform: translate3d(-5%, 12%, 0) rotate(0deg) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-12%, -8%, 0) rotate(-12deg) scale(1);
+  }
+}
+
+header.neip-liquid-admin-header::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    160deg,
+    rgba(255,255,255,0.3),
+    transparent 55%,
+    rgba(5,150,105,0.12)
+  ) !important;
+  animation: none !important;
+}
+
+header.neip-liquid-admin-header h1,
+header.neip-liquid-admin-header h2,
+header.neip-liquid-admin-header p {
+  color: #064e3b !important;
+  text-shadow: 0 1px 8px rgba(255,255,255,0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header.neip-liquid-admin-header::before {
+    animation: none !important;
+  }
+}
+
+/* NEIP — Admin-only white and emerald liquid background */
+
+main.neip-admin-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background-color: #d1fae5 !important;
+
+  background-image:
+    radial-gradient(ellipse at 20% 25%,
+      #ffffff 0%, #ffffff 12%, transparent 45%),
+    radial-gradient(ellipse at 75% 70%,
+      #10b981 0%, #059669 18%, transparent 48%),
+    radial-gradient(ellipse at 40% 85%,
+      #ffffff 0%, #ecfdf5 18%, transparent 48%),
+    linear-gradient(120deg,
+      #ffffff, #a7f3d0, #10b981, #d1fae5, #ffffff) !important;
+
+  background-size: 220% 220% !important;
+  background-repeat: no-repeat !important;
+
+  animation: neipAdminPageFlow 12s ease-in-out infinite alternate !important;
+}
+
+@keyframes neipAdminPageFlow {
+  0% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 60%;
+  }
+  100% {
+    background-position: 25% 100%;
+  }
+}
+
+/* Give the header its own flowing white and emerald surface */
+
+main.neip-admin-page header.neip-liquid-admin-header {
+  background:
+    linear-gradient(
+      115deg,
+      #ffffff 0%,
+      #d1fae5 20%,
+      #10b981 42%,
+      #059669 58%,
+      #a7f3d0 78%,
+      #ffffff 100%
+    ) !important;
+
+  background-size: 300% 300% !important;
+  animation: neipAdminHeaderFlow 8s ease-in-out infinite alternate !important;
+
+  color: #064e3b !important;
+  backdrop-filter: none !important;
+}
+
+@keyframes neipAdminHeaderFlow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+/* Disable the old competing header overlays */
+
+main.neip-admin-page header.neip-liquid-admin-header::before,
+main.neip-admin-page header.neip-liquid-admin-header::after {
+  content: none !important;
+  animation: none !important;
+}
+
+/* Keep header text readable */
+
+main.neip-admin-page header.neip-liquid-admin-header h1,
+main.neip-admin-page header.neip-liquid-admin-header p {
+  color: #064e3b !important;
+}
+
+/* Preserve reduced-motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  main.neip-admin-page,
+  main.neip-admin-page header.neip-liquid-admin-header {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,28 @@
+﻿.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.next/
+dist/
+*.log
+.DS_Store
+
+# Local development backups
+backups/
+frontend-next-backup-*/
+*.backup-*
+
+# Temporary validation test file
+data/neip-invalid-test.xlsx
+
+# Local backups
+*.bak
+backups/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
